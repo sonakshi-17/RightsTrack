@@ -5,6 +5,7 @@ import { databaseUrlSchema } from '../config/env';
 export async function migrate(
   databaseUrl: string,
   direction: 'up' | 'down' = 'up',
+  schema?: string,
 ) {
   await runner({
     databaseUrl: databaseUrlSchema.parse(databaseUrl),
@@ -12,6 +13,8 @@ export async function migrate(
     count: direction === 'down' ? 1 : Infinity,
     dir: resolve(__dirname, '../../migrations'),
     migrationsTable: 'schema_migrations',
+    schema,
+    createSchema: Boolean(schema),
     log: () => undefined,
   });
 }

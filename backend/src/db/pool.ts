@@ -1,9 +1,12 @@
 import { Pool, type PoolClient } from 'pg';
 
-export function createPool(connectionString: string) {
+export function createPool(connectionString: string, schema?: string) {
+  if (schema && !/^[a-z_][a-z0-9_]*$/.test(schema)) {
+    throw new Error('Invalid PostgreSQL schema name');
+  }
   return new Pool({
     connectionString,
-    options: '-c DateStyle=ISO,YMD -c TimeZone=UTC',
+    options: `-c DateStyle=ISO,YMD -c TimeZone=UTC${schema ? ` -c search_path=${schema}` : ''}`,
   });
 }
 
