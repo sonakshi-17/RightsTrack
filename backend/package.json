@@ -17,6 +17,7 @@
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
+    "i18n-iso-countries": "^7.14.0",
     "jsonwebtoken": "^9.0.3",
     "node-pg-migrate": "^7.9.1",
     "pg": "^8.16.3",

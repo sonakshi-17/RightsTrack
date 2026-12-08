@@ -10,6 +10,7 @@ import { authRoutes } from './auth/auth-routes';
 import { authService } from './auth/auth-service';
 import { catalogRoutes } from './catalog/catalog-routes';
 import { ApiError, handleError, notFound } from './http/errors';
+import { rightsRoutes } from './rights/rights-routes';
 
 type AppOptions = {
   pool: Pool;
@@ -76,6 +77,7 @@ export function createApp(options: AppOptions) {
     authRoutes(auth, options.secureCookies ?? false, options.authLimit),
   );
   app.use('/api/v1', catalogRoutes(options.pool, auth));
+  app.use('/api/v1/rights', rightsRoutes(options.pool, auth));
   app.use(notFound);
   app.use(handleError);
   return app;
