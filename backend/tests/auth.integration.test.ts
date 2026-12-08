@@ -114,7 +114,9 @@ describePostgres('authentication API', () => {
       .post(`${prefix}/logout`)
       .set('Cookie', cookie)
       .expect(204);
-    expect(response.headers['set-cookie']?.[0]).toMatch(/rightstrack_session=;/);
+    expect(response.headers['set-cookie']?.[0]).toMatch(
+      /rightstrack_session=;/,
+    );
     await api.get(`${prefix}/me`).expect(401);
   });
 

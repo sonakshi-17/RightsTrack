@@ -51,54 +51,44 @@ export const handleError: ErrorRequestHandler = (
       : undefined;
   switch (code ?? type) {
     case '23505':
-      res
-        .status(409)
-        .json({
-          error: {
-            code: 'DUPLICATE',
-            message: 'An entry with these unique values already exists.',
-          },
-        });
+      res.status(409).json({
+        error: {
+          code: 'DUPLICATE',
+          message: 'An entry with these unique values already exists.',
+        },
+      });
       return;
     case '23503':
-      res
-        .status(409)
-        .json({
-          error: {
-            code: 'RELATED_RECORD',
-            message: 'This change conflicts with a related record.',
-          },
-        });
+      res.status(409).json({
+        error: {
+          code: 'RELATED_RECORD',
+          message: 'This change conflicts with a related record.',
+        },
+      });
       return;
     case '23514':
-      res
-        .status(422)
-        .json({
-          error: {
-            code: 'CONSTRAINT',
-            message: 'These values violate a data constraint.',
-          },
-        });
+      res.status(422).json({
+        error: {
+          code: 'CONSTRAINT',
+          message: 'These values violate a data constraint.',
+        },
+      });
       return;
     case 'entity.parse.failed':
-      res
-        .status(400)
-        .json({
-          error: {
-            code: 'INVALID_JSON',
-            message: 'Send a valid JSON request body.',
-          },
-        });
+      res.status(400).json({
+        error: {
+          code: 'INVALID_JSON',
+          message: 'Send a valid JSON request body.',
+        },
+      });
       return;
     case 'entity.too.large':
-      res
-        .status(413)
-        .json({
-          error: {
-            code: 'BODY_TOO_LARGE',
-            message: 'The JSON request body is too large.',
-          },
-        });
+      res.status(413).json({
+        error: {
+          code: 'BODY_TOO_LARGE',
+          message: 'The JSON request body is too large.',
+        },
+      });
       return;
   }
 
@@ -109,12 +99,10 @@ export const handleError: ErrorRequestHandler = (
     },
     'Unhandled API error',
   );
-  res
-    .status(500)
-    .json({
-      error: {
-        code: 'INTERNAL_ERROR',
-        message: 'An unexpected error occurred.',
-      },
-    });
+  res.status(500).json({
+    error: {
+      code: 'INTERNAL_ERROR',
+      message: 'An unexpected error occurred.',
+    },
+  });
 };

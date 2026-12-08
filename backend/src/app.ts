@@ -8,6 +8,7 @@ import pino, { type Logger } from 'pino';
 import pinoHttp from 'pino-http';
 import { authRoutes } from './auth/auth-routes';
 import { authService } from './auth/auth-service';
+import { catalogRoutes } from './catalog/catalog-routes';
 import { ApiError, handleError, notFound } from './http/errors';
 
 type AppOptions = {
@@ -74,6 +75,7 @@ export function createApp(options: AppOptions) {
     '/api/v1/auth',
     authRoutes(auth, options.secureCookies ?? false, options.authLimit),
   );
+  app.use('/api/v1', catalogRoutes(options.pool, auth));
   app.use(notFound);
   app.use(handleError);
   return app;

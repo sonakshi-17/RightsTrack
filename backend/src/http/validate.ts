@@ -32,5 +32,5 @@ export function input<T extends ZodTypeAny>(
 }
 
 export function idFrom(req: Request) {
-  return String(req.params.id);
+  return String(req.params.id).toLowerCase();
 }
