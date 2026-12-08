@@ -11,11 +11,9 @@ export function royaltyController(service: ReturnType<typeof royaltyService>) {
     res.json(await service.report(input<typeof reportQuery>(res, 'query')));
   };
   const create: RequestHandler = async (_req, res) => {
-    res
-      .status(201)
-      .json({
-        data: await service.create(input<typeof saleBody>(res, 'body')),
-      });
+    res.status(201).json({
+      data: await service.create(input<typeof saleBody>(res, 'body')),
+    });
   };
   const dashboard: RequestHandler = async (_req, res) => {
     res.json({ data: await service.dashboard() });
