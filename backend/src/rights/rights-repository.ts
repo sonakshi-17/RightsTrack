@@ -106,6 +106,18 @@ export function rightsRepository(pool: Pool) {
       );
       return (await fetchRight(client, id))!;
     },
+    async hasIncompatibleSales(
+      client: PoolClient,
+      id: string,
+      proposed: RightInput,
+    ) {
+      const result = await client.query(
+        `SELECT 1 FROM sales_entries WHERE right_id = $1
+         AND (title_id <> $2 OR period_start < $3 OR period_end > $4) LIMIT 1`,
+        [id, proposed.titleId, proposed.startDate, proposed.endDate],
+      );
+      return result.rowCount === 1;
+    },
     async remove(id: string) {
       return (
         (await pool.query('DELETE FROM rights WHERE id = $1', [id]))

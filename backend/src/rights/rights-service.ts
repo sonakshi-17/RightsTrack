@@ -70,6 +70,13 @@ export function rightsService(pool: Pool) {
           );
         }
         await assertAvailable(client, proposed, id);
+        if (await rights.hasIncompatibleSales(client, id, proposed)) {
+          throw new ApiError(
+            409,
+            'RIGHT_HAS_SALES',
+            'The change would invalidate a recorded sales entry.',
+          );
+        }
         return rights.update(client, id, proposed);
       });
     },

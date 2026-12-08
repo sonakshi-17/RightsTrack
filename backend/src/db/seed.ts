@@ -1,6 +1,9 @@
 import { hash } from 'bcrypt';
 import { z } from 'zod';
 import { databaseUrlSchema } from '../config/env';
+import { readShares } from '../catalog/catalog-repository';
+import { calculateRoyalty } from '../royalties/allocation';
+import { insertAllocations } from '../royalties/royalty-repository';
 import { createPool, transaction } from './pool';
 
 const titleSamples = [
@@ -111,11 +114,12 @@ export async function seed() {
           [demoId(6, index), title, right, `${month}-01`, `${month}-15`, gross],
         );
         if (inserted.rowCount) {
-          await client.query(
-            `INSERT INTO royalty_statements (sales_entry_id, rights_holder_id, amount_due)
-             SELECT $1, rights_holder_id, $2::numeric * share_percent / 500
-             FROM title_rights_holders WHERE title_id = $3`,
-            [demoId(6, index), gross, title],
+          const shares = await readShares(client, title);
+          const royalty = calculateRoyalty(String(gross), '20', shares);
+          await insertAllocations(
+            client,
+            demoId(6, index),
+            royalty.allocations,
           );
         }
       }
