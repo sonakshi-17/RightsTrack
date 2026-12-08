@@ -4,6 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
+import { api } from '../lib/api';
+
+vi.mock('../components/ServerGrid', () => ({ ServerGrid: () => null }));
 
 const viewer = { id: 'viewer', email: 'viewer@example.test', role: 'viewer' };
 const json = (body: unknown, status = 200) =>
@@ -100,10 +103,31 @@ describe('workspace login', () => {
         .mockResolvedValueOnce(json({ data: viewer }))
         .mockResolvedValueOnce(new Response(null, { status: 204 })),
     );
-    renderApp();
+    renderApp('/rights');
     await userEvent.click(
       await screen.findByRole('button', { name: 'Sign out' }),
     );
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in' }),
+    ).toBeVisible();
+  });
+
+  it('redirects to login when a protected API request returns 401', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(json({ data: viewer }))
+        .mockResolvedValueOnce(
+          json(
+            { error: { code: 'INVALID_TOKEN', message: 'Session expired.' } },
+            401,
+          ),
+        ),
+    );
+    renderApp('/rights');
+    await screen.findByRole('heading', { name: 'Rights' });
+    await expect(api('/rights')).rejects.toMatchObject({ status: 401 });
     expect(
       await screen.findByRole('heading', { name: 'Sign in' }),
     ).toBeVisible();

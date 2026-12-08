@@ -1,8 +1,15 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { type User, useSession, useSessionExpiry } from './auth/auth';
 import { Login } from './auth/Login';
-import { entries, Layout } from './components/Layout';
+import { Layout } from './components/Layout';
 import { ErrorNotice, Loading } from './components/States';
+import {
+  HoldersPage,
+  LicenseesPage,
+  RightsPage,
+  TitlesPage,
+} from './pages/CatalogPages';
+import { DashboardPage, ReportPage, SalesPage } from './pages/RoyaltiesPages';
 
 function RequireSession({ user }: { user: User | null }) {
   const location = useLocation();
@@ -48,9 +55,13 @@ export function App() {
     <Routes>
       <Route path="/login" element={<LoginRoute user={user} />} />
       <Route element={<RequireSession user={user} />}>
-        {entries.map(({ path, label }) => (
-          <Route key={path} path={path} element={<h1>{label}</h1>} />
-        ))}
+        <Route index element={<DashboardPage />} />
+        <Route path="/titles" element={<TitlesPage />} />
+        <Route path="/rights" element={<RightsPage />} />
+        <Route path="/rights-holders" element={<HoldersPage />} />
+        <Route path="/licensees" element={<LicenseesPage />} />
+        <Route path="/sales" element={<SalesPage />} />
+        <Route path="/report" element={<ReportPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
