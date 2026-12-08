@@ -35,7 +35,7 @@ For a fresh workspace with your own accounts, skip seeding and create the first 
 
 ## Run without Docker
 
-Install Node.js 20 and PostgreSQL 16. Copy `.env.example` to `.env` and set both database URLs. To use the example URLs with a local PostgreSQL instance, run these commands as a PostgreSQL administrator, replacing `postgres` with your administrator username as needed.
+Install Node.js 20.19 or a newer 20.x release, along with PostgreSQL 16. Copy `.env.example` to `.env` and set both database URLs. To use the example URLs with a local PostgreSQL instance, run these commands as a PostgreSQL administrator, replacing `postgres` with your administrator username as needed.
 
 ```sh
 psql -U postgres -c "CREATE ROLE rightstrack LOGIN PASSWORD 'local_dev_only';"

@@ -18,10 +18,7 @@ function renderApp(path = '/') {
   });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter
-        initialEntries={[path]}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-      >
+      <MemoryRouter initialEntries={[path]}>
         <App />
       </MemoryRouter>
     </QueryClientProvider>,

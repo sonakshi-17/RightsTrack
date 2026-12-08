@@ -64,15 +64,12 @@ export function Form<T extends Draft, Schema extends ZodTypeAny, Value>({
     mutation.reset();
     const parsed = schema.safeParse(values);
     if (!parsed.success) {
-      const fieldErrors = parsed.error.flatten().fieldErrors;
-      setErrors(
-        Object.fromEntries(
-          Object.entries(fieldErrors).map(([key, errors]) => [
-            key,
-            errors?.[0],
-          ]),
-        ),
-      );
+      const fieldErrors: ErrorMap = {};
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? '');
+        fieldErrors[key] ??= issue.message;
+      }
+      setErrors(fieldErrors);
       return;
     }
     setErrors({});

@@ -1,5 +1,4 @@
 import { resolve } from 'node:path';
-import { runner } from 'node-pg-migrate';
 import { databaseUrlSchema } from '../config/env';
 
 export async function migrate(
@@ -7,8 +6,10 @@ export async function migrate(
   direction: 'up' | 'down' = 'up',
   schema?: string,
 ) {
+  const validatedUrl = databaseUrlSchema.parse(databaseUrl);
+  const { runner } = await import('node-pg-migrate');
   await runner({
-    databaseUrl: databaseUrlSchema.parse(databaseUrl),
+    databaseUrl: validatedUrl,
     direction,
     count: direction === 'down' ? 1 : Infinity,
     dir: resolve(__dirname, '../../migrations'),

@@ -15,9 +15,7 @@ if (!root) throw new Error('Application root is missing');
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-      >
+      <BrowserRouter>
         <App />
       </BrowserRouter>
     </QueryClientProvider>
