@@ -1,0 +1,38 @@
+import { Pool, type PoolClient } from 'pg';
+
+export function createPool(connectionString: string) {
+  return new Pool({
+    connectionString,
+    options: '-c DateStyle=ISO,YMD -c TimeZone=UTC',
+  });
+}
+
+export async function transaction<T>(
+  pool: Pool,
+  work: (client: PoolClient) => Promise<T>,
+): Promise<T> {
+  const client = await pool.connect();
+  let releaseError: Error | undefined;
+  try {
+    await client.query('BEGIN');
+    const value = await work(client);
+    await client.query('COMMIT');
+    return value;
+  } catch (error) {
+    try {
+      await client.query('ROLLBACK');
+    } catch (rollbackError) {
+      releaseError =
+        rollbackError instanceof Error
+          ? rollbackError
+          : new Error('Rollback failed');
+      throw new AggregateError(
+        [error, rollbackError],
+        'Transaction and rollback failed',
+      );
+    }
+    throw error;
+  } finally {
+    client.release(releaseError);
+  }
+}
