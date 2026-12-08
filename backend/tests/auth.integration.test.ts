@@ -155,6 +155,17 @@ describePostgres('authentication API', () => {
     const response = await api.get('/api/health').expect(200);
     expect(response.body).toEqual({ status: 'ok' });
   });
+
+  it('serves Swagger UI and the matching OpenAPI specification', async () => {
+    const docs = await api.get('/api/docs/').expect(200);
+    expect(docs.text).toContain('Swagger UI');
+    const spec = await api.get('/api/openapi.json').expect(200);
+    expect(spec.body).toMatchObject({
+      openapi: '3.0.3',
+      servers: [{ url: '/api/v1' }],
+      paths: { '/reports/royalties': { get: expect.any(Object) } },
+    });
+  });
 });
 
 describePostgres('account bootstrap concurrency and auth throttling', () => {

@@ -2,18 +2,17 @@ import { randomUUID } from 'node:crypto';
 import pino from 'pino';
 import request from 'supertest';
 import { createApp } from '../../src/app';
-import '../../src/config/env';
 import { migrate } from '../../src/db/migrate';
 import { createPool } from '../../src/db/pool';
+import { testDatabaseUrl } from './database-url';
 
 export const testSecret = 'rightstrack-integration-test-secret-only';
 export const demoPassword = 'LongTestPassword123!';
-const url = process.env.TEST_DATABASE_URL;
-export const describePostgres = url ? describe : describe.skip;
+export const describePostgres = describe;
 
 export function testFixture(authLimit = 100) {
   const schema = `test_${randomUUID().replaceAll('-', '')}`;
-  const connection = url ?? 'postgresql://localhost/unused';
+  const connection = testDatabaseUrl();
   const pool = createPool(connection, schema);
   const logger = pino({ level: 'silent' });
   const api = request(

@@ -1,15 +1,32 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { type User, useSession, useSessionExpiry } from './auth/auth';
 import { Login } from './auth/Login';
 import { Layout } from './components/Layout';
 import { ErrorNotice, Loading } from './components/States';
-import {
-  HoldersPage,
-  LicenseesPage,
-  RightsPage,
-  TitlesPage,
-} from './pages/CatalogPages';
-import { DashboardPage, ReportPage, SalesPage } from './pages/RoyaltiesPages';
+const catalog = () => import('./pages/CatalogPages');
+const royalties = () => import('./pages/RoyaltiesPages');
+const TitlesPage = lazy(() =>
+  catalog().then((pages) => ({ default: pages.TitlesPage })),
+);
+const RightsPage = lazy(() =>
+  catalog().then((pages) => ({ default: pages.RightsPage })),
+);
+const HoldersPage = lazy(() =>
+  catalog().then((pages) => ({ default: pages.HoldersPage })),
+);
+const LicenseesPage = lazy(() =>
+  catalog().then((pages) => ({ default: pages.LicenseesPage })),
+);
+const DashboardPage = lazy(() =>
+  royalties().then((pages) => ({ default: pages.DashboardPage })),
+);
+const SalesPage = lazy(() =>
+  royalties().then((pages) => ({ default: pages.SalesPage })),
+);
+const ReportPage = lazy(() =>
+  royalties().then((pages) => ({ default: pages.ReportPage })),
+);
 
 function RequireSession({ user }: { user: User | null }) {
   const location = useLocation();
@@ -52,18 +69,20 @@ export function App() {
 
   const user = session.data ?? null;
   return (
-    <Routes>
-      <Route path="/login" element={<LoginRoute user={user} />} />
-      <Route element={<RequireSession user={user} />}>
-        <Route index element={<DashboardPage />} />
-        <Route path="/titles" element={<TitlesPage />} />
-        <Route path="/rights" element={<RightsPage />} />
-        <Route path="/rights-holders" element={<HoldersPage />} />
-        <Route path="/licensees" element={<LicenseesPage />} />
-        <Route path="/sales" element={<SalesPage />} />
-        <Route path="/report" element={<ReportPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Route>
-    </Routes>
+    <Suspense fallback={<Loading label="Loading workspace page…" />}>
+      <Routes>
+        <Route path="/login" element={<LoginRoute user={user} />} />
+        <Route element={<RequireSession user={user} />}>
+          <Route index element={<DashboardPage />} />
+          <Route path="/titles" element={<TitlesPage />} />
+          <Route path="/rights" element={<RightsPage />} />
+          <Route path="/rights-holders" element={<HoldersPage />} />
+          <Route path="/licensees" element={<LicenseesPage />} />
+          <Route path="/sales" element={<SalesPage />} />
+          <Route path="/report" element={<ReportPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </Suspense>
   );
 }

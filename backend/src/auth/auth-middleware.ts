@@ -12,6 +12,27 @@ declare module 'express-serve-static-core' {
 export const sessionCookie = 'rightstrack_session';
 const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS']);
 
+export const sameOriginWrites: RequestHandler = (req, _res, next) => {
+  const origin = req.get('origin');
+  const expected = `${req.protocol}://${req.get('host')}`;
+  if (
+    !safeMethods.has(req.method) &&
+    !req.get('authorization') &&
+    origin &&
+    origin !== expected
+  ) {
+    next(
+      new ApiError(
+        403,
+        'ORIGIN_FORBIDDEN',
+        'Submit this request from RightsTrack.',
+      ),
+    );
+    return;
+  }
+  next();
+};
+
 export function authenticate(
   service: AuthService,
   required = true,
@@ -32,20 +53,6 @@ export function authenticate(
       return;
     }
 
-    if (authorization === undefined && !safeMethods.has(req.method)) {
-      const origin = req.get('origin');
-      const expected = `${req.protocol}://${req.get('host')}`;
-      if (origin && origin !== expected) {
-        next(
-          new ApiError(
-            403,
-            'ORIGIN_FORBIDDEN',
-            'Submit this request from RightsTrack.',
-          ),
-        );
-        return;
-      }
-    }
     req.auth = service.verify(token);
     next();
   };

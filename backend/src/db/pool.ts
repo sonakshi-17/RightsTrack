@@ -6,6 +6,7 @@ export function createPool(connectionString: string, schema?: string) {
   }
   return new Pool({
     connectionString,
+    connectionTimeoutMillis: 5000,
     options: `-c DateStyle=ISO,YMD -c TimeZone=UTC${schema ? ` -c search_path=${schema}` : ''}`,
   });
 }

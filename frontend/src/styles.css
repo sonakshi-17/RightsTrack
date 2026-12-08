@@ -686,10 +686,9 @@ select[aria-invalid='true'] {
 }
 .report-options {
   display: grid;
-  grid-template-columns: repeat(2, minmax(105px, 1fr)) repeat(
-      2,
-      minmax(110px, 1.3fr)
-    ) minmax(85px, 0.8fr);
+  grid-template-columns:
+    repeat(2, minmax(105px, 1fr)) repeat(2, minmax(110px, 1.3fr))
+    minmax(85px, 0.8fr);
   gap: 0.7rem;
 }
 @media (max-width: 1050px) {

@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "type-check": "npm run type-check --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
+    "test:unit": "npm run test:unit -w backend && npm run test -w frontend",
     "coverage": "npm run coverage --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "format": "prettier --write .",

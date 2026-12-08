@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { resolve } from 'node:path';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
@@ -6,6 +7,8 @@ import helmet from 'helmet';
 import type { Pool } from 'pg';
 import pino, { type Logger } from 'pino';
 import pinoHttp from 'pino-http';
+import swaggerUi from 'swagger-ui-express';
+import { sameOriginWrites } from './auth/auth-middleware';
 import { authRoutes } from './auth/auth-routes';
 import { authService } from './auth/auth-service';
 import { catalogRoutes } from './catalog/catalog-routes';
@@ -46,6 +49,21 @@ export function createApp(options: AppOptions) {
     }),
   );
   app.use(helmet());
+  app.get('/api/openapi.json', (_req, res) => {
+    res.sendFile(resolve(__dirname, '../../docs/openapi.json'));
+  });
+  app.use(
+    '/api/docs',
+    ...swaggerUi.serve,
+    swaggerUi.setup(undefined, {
+      swaggerOptions: { url: '/api/openapi.json', validatorUrl: null },
+    }),
+  );
+  app.use('/api/v1', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
+  app.use('/api/v1', sameOriginWrites);
   app.get('/api/health', async (_req, res) => {
     try {
       await options.pool.query('SELECT 1');

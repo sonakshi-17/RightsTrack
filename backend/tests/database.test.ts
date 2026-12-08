@@ -1,16 +1,14 @@
 import { randomUUID } from 'node:crypto';
-import '../src/config/env';
 import { migrate } from '../src/db/migrate';
 import { createPool, transaction } from '../src/db/pool';
+import { testDatabaseUrl } from './support/database-url';
 
-const url = process.env.TEST_DATABASE_URL;
-const postgres = url ? describe : describe.skip;
-
-postgres('PostgreSQL migrations and constraints', () => {
-  const pool = createPool(url ?? 'postgresql://localhost/unused');
+describe('PostgreSQL migrations and constraints', () => {
+  const url = testDatabaseUrl();
+  const pool = createPool(url);
 
   beforeAll(async () => {
-    await migrate(url ?? '');
+    await migrate(url);
   });
 
   afterAll(async () => {
@@ -18,7 +16,7 @@ postgres('PostgreSQL migrations and constraints', () => {
   });
 
   it('applies the initial schema and can reapply the migration command', async () => {
-    await migrate(url ?? '');
+    await migrate(url);
     const result = await pool.query<{ tables: number }>(
       `SELECT count(*)::integer AS tables FROM information_schema.tables
        WHERE table_schema = 'public' AND table_name = ANY($1)`,
